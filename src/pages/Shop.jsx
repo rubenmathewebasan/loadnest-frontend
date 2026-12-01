@@ -3,39 +3,69 @@ import { useSearchParams } from 'react-router-dom';
 import { api, friendly } from '../api.js';
 import { Voucher } from '../components/Voucher.jsx';
 
+
+const fromParams = (p) => ({
+  q: p.get('q') || '',
+  categoryId: p.get('categoryId') || '',
+  sort: p.get('sort') || 'newest',
+  min: p.get('min') || '',
+  max: p.get('max') || '',
+});
+
+
 export default function Shop() {
   const [params, setParams] = useSearchParams();
+  const qs = params.toString();
   const [cats, setCats] = useState([]);
   const [res, setRes] = useState({ data: [], meta: { total: 0, page: 1, limit: 12 } });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({
-    q: params.get('q') || '', categoryId: params.get('categoryId') || '', sort: params.get('sort') || 'newest',
-    min: params.get('min') || '', max: params.get('max') || '',
-  });
-  const page = Number(params.get('page') || 1);
+  const [form, setForm] = useState(() => fromParams(new URLSearchParams(qs)));
+  const page = Number(new URLSearchParams(qs).get('page') || 1);
+
+  // Keep the filter boxes in step with the URL (Back button, pager, shortcuts).
+  useEffect(() => { setForm(fromParams(new URLSearchParams(qs))); }, [qs]);
 
   useEffect(() => { api('/categories', { auth: false }).then((r) => setCats(r.data)).catch(() => {}); }, []);
 
+  // Fetch vouchers for the current URL. Ignore late responses from older filters.
   useEffect(() => {
-    const qs = new URLSearchParams({ page: String(page), limit: '12', sort: params.get('sort') || 'newest' });
-    if (params.get('q')) qs.set('q', params.get('q'));
-    if (params.get('categoryId')) qs.set('categoryId', params.get('categoryId'));
-    if (params.get('min')) qs.set('minPrice', String(Math.round(Number(params.get('min')) * 100)));
-    if (params.get('max')) qs.set('maxPrice', String(Math.round(Number(params.get('max')) * 100)));
-    setLoading(true); setError('');
-    api(`/products?${qs}`, { auth: false }).then(setRes).catch((e) => setError(friendly(e))).finally(() => setLoading(false));
-  }, [params, page]);
+    let ignore = false;
+    const p = new URLSearchParams(qs);
+    const q = new URLSearchParams({ page: p.get('page') || '1', limit: '12', sort: p.get('sort') || 'newest' });
+    if (p.get('q')) q.set('q', p.get('q'));
+    if (p.get('categoryId')) q.set('categoryId', p.get('categoryId'));
+    if (p.get('min')) q.set('minPrice', String(Math.round(Number(p.get('min')) * 100)));
+    if (p.get('max')) q.set('maxPrice', String(Math.round(Number(p.get('max')) * 100)));
+    setLoading(true);
+    setError('');
+    api(`/products?${q}`, { auth: false })
+      .then((r) => { if (!ignore) setRes(r); })
+      .catch((e) => { if (!ignore) setError(friendly(e)); })
+      .finally(() => { if (!ignore) setLoading(false); });
+    return () => { ignore = true; };
+  }, [qs]);
 
   const apply = (e) => {
     e.preventDefault();
+    if (form.min && form.max && Number(form.min) > Number(form.max)) {
+      setError('The lowest price cannot be higher than the highest price.');
+      return;
+    }
     const next = {};
-    Object.entries(form).forEach(([k, v]) => { if (v) next[k] = v; });
+    Object.entries({ ...form, q: form.q.trim() }).forEach(([k, v]) => { if (v) next[k] = v; });
     setParams(next);
   };
-  const go = (p) => { const n = Object.fromEntries(params); n.page = String(p); setParams(n); };
+
+  const go = (p) => {
+    const n = Object.fromEntries(new URLSearchParams(qs));
+    n.page = String(p);
+    setParams(n);
+  };
+
   const pages = Math.max(1, Math.ceil(res.meta.total / res.meta.limit));
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
 
   return (
     <div className="wrap">

@@ -231,3 +231,69 @@ th { color: var(--sage); font-weight: 400; font-size: 0.92rem; }
 @media (max-width: 640px) {
   .pwa-bar { left: 0.8rem; right: 0.8rem; bottom: 0.8rem; max-width: none; }
 }
+/* =====================================================================
+   MOBILE FIXES (paste at the very end of styles.css)
+   ===================================================================== */
+
+/* Mobile header: hamburger menu. On desktop the button is hidden. */
+.menu-btn { display: none; }
+@media (max-width: 900px) {
+  .menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    order: 1; min-width: 44px; min-height: 44px; margin-left: auto;
+    background: none; border: 1px solid var(--line); border-radius: var(--radius);
+    color: var(--ivory); font-size: 1.1rem; cursor: pointer;
+  }
+  .nav {
+    display: none; order: 2; flex: 0 0 100%;
+    flex-direction: column; gap: 0; padding: 0.3rem 0 0.6rem;
+  }
+  .menu-open .nav { display: flex; }
+  .nav a, .nav button { padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+  .header-tools {
+    order: 3; flex: 0 0 100%; margin-left: 0;
+    justify-content: space-between; flex-wrap: wrap; padding-bottom: 0.8rem;
+  }
+}
+
+/* Touch: bigger tap targets on phones and tablets */
+@media (pointer: coarse) {
+  .btn, .btn-small { min-height: 44px; }
+  .link-btn, .cart-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .nav a, .nav button { min-height: 44px; display: flex; align-items: center; }
+  .qty button { width: 44px; height: 44px; }
+  .pager .btn { min-width: 44px; }
+}
+
+/* Inputs: 16px or larger stops iPhone Safari from zooming in when a field is tapped */
+.input, select.input, textarea.input { font-size: 1rem; }
+img { max-width: 100%; height: auto; }
+
+@media (max-width: 640px) {
+  .wrap { width: min(var(--wrap), 100% - 2rem); }
+  .section { padding-block: 2.5rem; }
+  .page-title { padding-block: 2rem 1rem; }
+  .hero { padding-block: 2rem 1.5rem; }
+  .hero-grid, .two-col, .product-layout, .shop-layout { gap: 2rem; }
+  .hero-voucher .voucher { min-height: 16rem; }
+  .product-layout .voucher { min-height: 14rem; }
+  .hero-actions .btn { flex: 1 1 100%; }
+  .pager { flex-wrap: wrap; gap: 0.8rem; }
+  .section-head { align-items: flex-start; }
+  .admin-nav { gap: 1.2rem; }
+  .panel { padding: 1.1rem; }
+  .summary { padding: 1.2rem; }
+  .table-wrap table { min-width: 36rem; } /* tables scroll sideways instead of squashing */
+  .toasts { left: 0.8rem; right: 0.8rem; top: 0.8rem; bottom: auto; }
+  .toast { max-width: none; }
+  .auth-form, .auth-art { padding: 2rem 1rem; }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.9rem; }
+  .line, .order-row { grid-template-columns: 1fr; }
+  .voucher-name { font-size: 1.3rem; }
+  .voucher-price { font-size: 1.6rem; }
+  .stat b { font-size: 1.6rem; }
+  .code { font-size: 1.05rem; }
+}

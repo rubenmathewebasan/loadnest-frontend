@@ -16,10 +16,12 @@ const SHELL = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icons
 const MAX_ASSETS = 80;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)));
   // No skipWaiting here: an update waits until the customer taps "Refresh", so a page is never swapped mid-checkout.
 });
+
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -29,15 +31,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
+
 
 async function trim(cacheName, max) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
   for (let i = 0; i < keys.length - max; i += 1) await cache.delete(keys[i]); // oldest first
 }
+
 
 // Hashed build files never change, so the cached copy is always right.
 async function cacheFirst(request, cacheName) {
@@ -49,25 +54,33 @@ async function cacheFirst(request, cacheName) {
   return res;
 }
 
+
 // Fonts: show the cached copy now, refresh it in the background.
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(request);
-  const refresh = fetch(request).then((res) => { if (res.ok || res.type === 'opaque') cache.put(request, res.clone()); return res; }).catch(() => hit);
+  const refresh = fetch(request)
+    .then((res) => { if (res.ok || res.type === 'opaque') cache.put(request, res.clone()); return res; })
+    .catch(() => hit || Response.error());
   return hit || refresh;
 }
+
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return; // checkout, payments and every other write: network only
   const url = new URL(request.url);
 
+
   if (FONT_HOSTS.includes(url.hostname)) { event.respondWith(staleWhileRevalidate(request, FONT_CACHE)); return; }
   if (url.origin !== self.location.origin) return; // the API lives on another domain: never touched
 
+
   if (request.mode === 'navigate') {
     // Pages are always fetched fresh. Offline, show a clear message instead of a half-working shop.
-    event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
+    event.respondWith(
+      fetch(request).catch(() => caches.match('/offline.html').then((r) => r || Response.error())),
+    );
     return;
   }
   if (url.pathname.startsWith('/assets/')) { event.respondWith(cacheFirst(request, ASSET_CACHE)); return; }

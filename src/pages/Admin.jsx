@@ -4,7 +4,9 @@ import { api, peso, manila, friendly } from '../api.js';
 import { useToast, useFail } from '../store.jsx';
 import { statusLabel } from './Order.jsx';
 
+
 const STATUSES = ['pending_payment', 'paid', 'completed', 'cancelled', 'expired'];
+
 
 // ---------------------------------------------------------------- dashboard
 function Dashboard() {
@@ -35,13 +37,16 @@ function Dashboard() {
         <section className="panel">
           <h3>Running low</h3>
           {d.lowStock.length === 0 ? <p className="muted">Every voucher has healthy stock.</p> : (
-            <table><tbody>{d.lowStock.map((p) => <tr key={p.id}><td>{p.name}</td><td style={{ textAlign: 'right' }}>{p.stock} left</td></tr>)}</tbody></table>
+            <div className="table-wrap">
+              <table><tbody>{d.lowStock.map((p) => <tr key={p.id}><td>{p.name}</td><td style={{ textAlign: 'right' }}>{p.stock} left</td></tr>)}</tbody></table>
+            </div>
           )}
         </section>
       </div>
     </>
   );
 }
+
 
 // ---------------------------------------------------------------- orders
 function AdminOrders() {
@@ -52,6 +57,7 @@ function AdminOrders() {
   const [page, setPage] = useState(1);
   const [error, setError] = useState('');
 
+
   const load = useCallback(() => {
     const qs = new URLSearchParams({ page: String(page), limit: '15' });
     if (filter.status) qs.set('status', filter.status);
@@ -60,6 +66,7 @@ function AdminOrders() {
   }, [filter, page]);
   useEffect(() => { load(); }, [load]);
 
+
   const reconcile = async (id) => {
     try { const r = await api(`/admin/orders/${id}/reconcile`, { method: 'POST' }); notify(`Checked with Maya: ${r.data.outcome}.`); load(); } catch (e) { fail(e); }
   };
@@ -67,6 +74,7 @@ function AdminOrders() {
     try { await api(`/admin/orders/${id}/status`, { method: 'POST', body: { status: 'completed' } }); notify('Order marked as completed.'); load(); } catch (e) { fail(e); }
   };
   const pages = res ? Math.max(1, Math.ceil(res.meta.total / res.meta.limit)) : 1;
+
 
   return (
     <>
@@ -115,6 +123,7 @@ function AdminOrders() {
   );
 }
 
+
 // ---------------------------------------------------------------- products + codes
 function AdminProducts() {
   const notify = useToast();
@@ -125,8 +134,10 @@ function AdminProducts() {
   const [up, setUp] = useState({ productId: '', codes: '', reason: 'Code upload' });
   const [rt, setRt] = useState({ productId: '', count: '1', reason: '' });
 
+
   const load = useCallback(() => api('/admin/products?limit=50').then((r) => setProducts(r.data)).catch(fail), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); api('/categories').then((r) => setCats(r.data)).catch(() => {}); }, [load]);
+
 
   const create = async (e) => {
     e.preventDefault();
@@ -163,6 +174,7 @@ function AdminProducts() {
     </select>
   );
 
+
   return (
     <>
       <div className="table-wrap panel">
@@ -182,6 +194,7 @@ function AdminProducts() {
           </tbody>
         </table>
       </div>
+
 
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <form className="panel" onSubmit={upload}>
@@ -203,6 +216,7 @@ function AdminProducts() {
         </form>
       </div>
 
+
       <form className="panel" onSubmit={create}>
         <h3>New product</h3>
         <div className="row">
@@ -223,6 +237,7 @@ function AdminProducts() {
   );
 }
 
+
 // ---------------------------------------------------------------- coupons
 function AdminCoupons() {
   const notify = useToast();
@@ -234,6 +249,7 @@ function AdminCoupons() {
   useEffect(() => { load(); }, [load]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
+
   const create = async (e) => {
     e.preventDefault();
     const body = { code: f.code.trim(), type: f.type, value: f.type === 'fixed' ? Math.round(Number(f.value) * 100) : Number(f.value), minSpendCents: Math.round(Number(f.minSpend || 0) * 100) };
@@ -243,6 +259,7 @@ function AdminCoupons() {
     try { await api('/admin/coupons', { method: 'POST', body }); notify('Coupon created.'); setF(blank); load(); } catch (err) { fail(err); }
   };
   const toggle = async (c) => { try { await api(`/admin/coupons/${c.id}`, { method: 'PATCH', body: { isActive: !c.isActive } }); load(); } catch (err) { fail(err); } };
+
 
   return (
     <>
@@ -281,6 +298,7 @@ function AdminCoupons() {
     </>
   );
 }
+
 
 export default function Admin() {
   return (

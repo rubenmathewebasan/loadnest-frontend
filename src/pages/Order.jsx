@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, peso, manila, friendly } from '../api.js';
 import { useToast, useFail, useCart } from '../store.jsx';
+
 
 export const statusLabel = (s) => ({
   pending_payment: 'Awaiting payment', paid: 'Paid', completed: 'Completed', cancelled: 'Cancelled', expired: 'Expired',
 }[s] || s);
 
+
 const mask = (c) => c.replace(/[A-Za-z0-9]/g, '•');
+
 
 function CodeCard({ item }) {
   const [shown, setShown] = useState(false);
@@ -27,6 +30,7 @@ function CodeCard({ item }) {
   );
 }
 
+
 function Countdown({ to }) {
   const [left, setLeft] = useState(() => new Date(to) - Date.now());
   useEffect(() => { const t = setInterval(() => setLeft(new Date(to) - Date.now()), 1000); return () => clearInterval(t); }, [to]);
@@ -36,23 +40,34 @@ function Countdown({ to }) {
   return <span>Your codes are held for {m}:{s} more.</span>;
 }
 
+
 export default function Order() {
   const { id } = useParams();
   const [sp] = useSearchParams();
   const [order, setOrder] = useState(null);
   const [codes, setCodes] = useState(null);
+  const [codesError, setCodesError] = useState('');
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const fail = useFail();
+  const failRef = useRef(fail);
+  failRef.current = fail; // latest version, without restarting effects
   const { refresh: refreshCart } = useCart();
+
 
   const load = useCallback(() => api(`/orders/${id}`).then((r) => { setOrder(r.data); return r.data; }), [id]);
   const verify = useCallback(() => api(`/orders/${id}/verify-payment`, { method: 'POST' }).then((r) => { setOrder(r.data); return r.data; }), [id]);
+  const loadCodes = useCallback(() => {
+    setCodesError('');
+    api(`/orders/${id}/codes`).then((r) => setCodes(r.data.codes)).catch((e) => setCodesError(friendly(e)));
+  }, [id]);
+
 
   useEffect(() => {
     load().catch((e) => setError(e.status === 404 ? 'We could not find that order.' : friendly(e)));
   }, [load]);
+
 
   // Coming back from Maya: the page redirect proves nothing, so ask the backend to check with Maya itself.
   const returning = sp.get('payment') === 'return';
@@ -62,7 +77,13 @@ export default function Order() {
     (async () => {
       setNote('Confirming your payment with Maya…');
       for (let i = 0; i < 6 && !stop; i += 1) {
-        try { const o = await verify(); if (o.status !== 'pending_payment') break; } catch { break; }
+        try {
+          const o = await verify();
+          if (o.status !== 'pending_payment') break;
+        } catch (e) {
+          if (!stop) failRef.current(e);
+          break;
+        }
         await new Promise((r) => setTimeout(r, 3000));
       }
       if (!stop) setNote('');
@@ -70,13 +91,12 @@ export default function Order() {
     return () => { stop = true; };
   }, [returning, verify]);
 
-  const paid = order && (order.status === 'paid' || order.status === 'completed');
-  // The server empties the cart when payment is verified, so refresh the cart badge in the header.
+
+  const paid = Boolean(order && (order.status === 'paid' || order.status === 'completed'));
+  // Refresh the cart badge once payment is confirmed (the server empties the cart then).
   useEffect(() => { if (paid) refreshCart(); }, [paid]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!paid || codes) return;
-    api(`/orders/${id}/codes`).then((r) => setCodes(r.data.codes)).catch(fail);
-  }, [paid, codes, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (paid && !codes) loadCodes(); }, [paid, codes, loadCodes]);
+
 
   const check = async () => { setBusy(true); try { await verify(); } catch (e) { fail(e); } finally { setBusy(false); } };
   const cancel = async () => {
@@ -85,10 +105,13 @@ export default function Order() {
     try { const r = await api(`/orders/${id}/cancel`, { method: 'POST' }); setOrder(r.data); } catch (e) { fail(e); } finally { setBusy(false); }
   };
 
+
   if (error) return <div className="wrap section"><p className="note error">{error}</p><Link to="/orders">Back to my orders</Link></div>;
   if (!order) return <p className="loading">Loading…</p>;
 
+
   const pending = order.status === 'pending_payment';
+  const inactive = order.status === 'cancelled' || order.status === 'expired';
   return (
     <div className="wrap">
       <div className="page-title">
@@ -99,6 +122,7 @@ export default function Order() {
 
       {note && <p className="note" role="status">{note}</p>}
       {sp.get('payment') === 'cancelled' && pending && <p className="note">You left Maya without paying. Your codes stay reserved for a little longer, so you can pay again or cancel.</p>}
+      {inactive && <p className="note">This order is no longer active. Any reserved codes were released.</p>}
       {order.flagged && <p className="note error">Something about this payment needs a check by our team. Your codes will not be lost. Contact the store if this stays for long.</p>}
 
       <div className="two-col">
@@ -119,7 +143,15 @@ export default function Order() {
             <section style={{ marginBottom: '2.5rem' }}>
               <h2>Your codes</h2>
               <p className="muted">Only you can see these. Reveal a code only when you are ready to use it.</p>
-              {!codes ? <p className="loading">Loading your codes…</p> : <div className="codes">{codes.map((c, i) => <CodeCard key={i} item={c} />)}</div>}
+              {codesError ? (
+                <div className="note error">
+                  {codesError} <button className="btn btn-ghost btn-small" onClick={loadCodes}>Try again</button>
+                </div>
+              ) : !codes ? (
+                <p className="loading">Loading your codes…</p>
+              ) : (
+                <div className="codes">{codes.map((c, i) => <CodeCard key={i} item={c} />)}</div>
+              )}
             </section>
           )}
 
