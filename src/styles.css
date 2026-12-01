@@ -188,7 +188,7 @@ textarea.input { min-height: 7rem; resize: vertical; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.2rem; margin-bottom: 2.5rem; }
 .stat { padding: 1.3rem; border: 1px solid var(--line); border-radius: 4px; background: rgba(8, 28, 24, 0.45); }
 .stat b { display: block; font-family: var(--display); font-size: 2rem; font-weight: 500; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.8rem 0.8rem 0.8rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--sage); font-weight: 400; font-size: 0.92rem; }
@@ -271,6 +271,8 @@ img { max-width: 100%; height: auto; }
 
 @media (max-width: 640px) {
   .wrap { width: min(var(--wrap), 100% - 2rem); }
+  button, .btn, .link-btn, .cart-link { min-height: 44px; }
+  .qty button { min-width: 44px; }
   .section { padding-block: 2.5rem; }
   .page-title { padding-block: 2rem 1rem; }
   .hero { padding-block: 2rem 1.5rem; }

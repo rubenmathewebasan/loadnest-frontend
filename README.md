@@ -23,7 +23,7 @@ npm run build             # production build in dist/
    - `CORS_ORIGINS` (so the browser may call the API)
    - `FRONTEND_URL` (Maya sends the buyer back to `FRONTEND_URL/orders/<id>?payment=return`)
 
-`public/_redirects` makes deep links such as `/orders/123` work after a refresh.
+The SPA redirect in `netlify.toml` makes deep links such as `/orders/123` work after a refresh.
 
 ## Pages and the API they use
 
@@ -50,7 +50,7 @@ npm run build             # production build in dist/
 
 ## Demo accounts (seed data, test only)
 
-`admin@booknook.test`, `customer@booknook.test`, `buyer2@booknook.test`, password `Password123!`.
+The backend seed script provisions the test-only demo accounts (`../loadnest-backend/prisma/seed.js`); the default password is `Password123!`.
 All vouchers are fictional demo products and payments use the Maya sandbox.
 
 ## PWA (installable app)

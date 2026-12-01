@@ -60,10 +60,13 @@ export function friendly(err) {
     case 'OUT_OF_STOCK': return 'Someone else just bought the last one. Pick another voucher.';
     case 'INSUFFICIENT_STOCK': return typeof d.available === 'number' ? `Only ${d.available} left in stock.` : err.message;
     case 'DAILY_LIMIT_REACHED': {
-      const amount = d.limit ? `${d.limit} ` : '';
-      const kind = d.category ? `${d.category} ` : '';
       const when = d.resetsAt ? manila(d.resetsAt) : 'midnight (Manila time)';
-      return `You can buy ${amount}${kind}vouchers per day and you have reached that. You can buy again after ${when}.`;
+      const category = typeof d.category === 'string' && d.category ? ` for ${d.category}` : '';
+      const limit = Number.isFinite(d.limit) ? ` The limit is ${d.limit} per day.` : '';
+      const purchases = Number.isFinite(d.alreadyBought) && Number.isFinite(d.requested)
+        ? ` You have already purchased ${d.alreadyBought} today and requested ${d.requested} more.`
+        : '';
+      return `Daily purchase limit reached${category}.${limit}${purchases} You can purchase again after ${when}.`;
     }
     case 'RATE_LIMITED': return 'Too many attempts. Wait a minute and try again.';
     case 'INVALID_CREDENTIALS': return 'That email and password do not match.';

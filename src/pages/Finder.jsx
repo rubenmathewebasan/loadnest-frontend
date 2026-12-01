@@ -9,6 +9,7 @@ export default function Finder() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const aiWorked = result?.aiAssisted === true && result.source === 'ai' && result.products.length > 0;
 
   const ask = async (text) => {
     const q = (text ?? query).trim();
@@ -39,9 +40,11 @@ export default function Finder() {
       {result && (
         <section style={{ marginTop: '2.5rem' }}>
           {result.summary && <p style={{ fontFamily: 'var(--display)', fontSize: '1.4rem', maxWidth: '44rem' }}>{result.summary}</p>}
-          <p className="muted small">
-            {result.aiAssisted ? 'Matched with AI. Names, prices and stock come from our catalogue, not from the AI.' : 'Matched by keyword search. Names, prices and stock come from our catalogue.'}
-          </p>
+          {(aiWorked || result.aiAssisted === false) && (
+            <p className="muted small">
+              {aiWorked ? 'Matched with AI. Names, prices and stock come from our catalogue, not from the AI.' : 'Matched by keyword search. Names, prices and stock come from our catalogue.'}
+            </p>
+          )}
           {result.products.length === 0 ? (
             <div className="empty"><h3>Nothing in stock matches that</h3><p className="muted">Try a higher budget or a different kind of voucher.</p></div>
           ) : (

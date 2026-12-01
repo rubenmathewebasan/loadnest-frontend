@@ -93,8 +93,8 @@ export default function Order() {
 
 
   const paid = Boolean(order && (order.status === 'paid' || order.status === 'completed'));
-  // Refresh the cart badge once payment is confirmed (the server empties the cart then).
-  useEffect(() => { if (paid) refreshCart(); }, [paid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Refresh the cart badge once payment is confirmed (the server removes only the purchased items).
+  useEffect(() => { if (paid) refreshCart(); }, [paid, refreshCart]);
   useEffect(() => { if (paid && !codes) loadCodes(); }, [paid, codes, loadCodes]);
 
 

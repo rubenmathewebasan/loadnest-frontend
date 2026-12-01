@@ -7,12 +7,20 @@
  *
  * To release a change to this file's caching rules, bump VERSION.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `loadnest-shell-${VERSION}`;
 const ASSET_CACHE = `loadnest-assets-${VERSION}`;
 const FONT_CACHE = `loadnest-fonts-${VERSION}`;
 const KEEP = [SHELL_CACHE, ASSET_CACHE, FONT_CACHE];
-const SHELL = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+const SHELL = [
+  '/offline.html',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/icons/apple-touch-icon.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+];
 const MAX_ASSETS = 80;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
