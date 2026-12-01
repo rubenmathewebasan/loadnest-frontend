@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "LoadNest",
+  "short_name": "LoadNest",
+  "description": "Prepaid mobile load, game credits and gift cards. Every code is sold once and revealed only after your payment is confirmed.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2b25",
+  "theme_color": "#0e2b25",
+  "lang": "en-PH",
+  "dir": "ltr",
+  "categories": ["shopping", "finance"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Browse vouchers", "short_name": "Vouchers", "url": "/shop?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "My orders and codes", "short_name": "My codes", "url": "/orders?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Top-up finder", "short_name": "Finder", "url": "/finder?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
